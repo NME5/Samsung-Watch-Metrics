@@ -1,0 +1,57 @@
+group 'dev.nme.samsung_watch_metrics'
+version '1.0-SNAPSHOT'
+
+buildscript {
+    ext.kotlin_version = '2.2.20'
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.11.1'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
+
+android {
+    namespace 'dev.nme.samsung_watch_metrics'
+    compileSdk 36
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    defaultConfig {
+        minSdk 30
+    }
+}
+
+def samsungSdkFile = rootProject.file('app/libs/samsung-health-sensor-api.aar')
+if (!samsungSdkFile.isFile()) {
+    throw new GradleException(
+        'Samsung Watch Metrics requires the Samsung Health Sensor SDK. Download it from Samsung, ' +
+        'review and accept its license, then place samsung-health-sensor-api.aar in ' +
+        'android/app/libs/ of the host app. The SDK is not included in this package.'
+    )
+}
+
+dependencies {
+    // Compile against the host app's separately acquired SDK. The plugin does not redistribute it.
+    compileOnly files(samsungSdkFile)
+}
+
