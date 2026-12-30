@@ -215,12 +215,17 @@ class SamsungWatchMetricsPlugin :
         if (!connected || activeService == null) error("Connect to Health Sensor Service first.")
         val supported = activeService.trackingCapability.supportHealthTrackerTypes
         return SamsungMetric.values().map { metric ->
-            val isSupported = supported.contains(metric.trackerType)
+            val availableOnWatch = supported.contains(metric.trackerType)
+            val limitation = implementationLimitation(metric)
+            val isSupported = availableOnWatch && limitation == null
             mapOf(
                 "metric" to metric.wireName,
                 "supported" to isSupported,
-                "reason" to if (isSupported) null else
-                    "${metric.trackerType} is not reported by this watch's Health Sensor Service.",
+                "reason" to when {
+                    isSupported -> null
+                    !availableOnWatch -> "${metric.trackerType} is not reported by this watch's Health Sensor Service."
+                    else -> limitation
+                },
             )
         }
     }
@@ -234,6 +239,11 @@ class SamsungWatchMetricsPlugin :
         }
         if (pendingStart != null) {
             result.error("permission_request_in_progress", "Another sensor permission request is active.", null)
+            return
+        }
+        implementationLimitation(metric)?.let { reason ->
+            emit(mapOf("type" to "unavailable", "metric" to metric.wireName, "reason" to reason))
+            result.success(false)
             return
         }
         val supported = service!!.trackingCapability.supportHealthTrackerTypes.contains(metric.trackerType)
@@ -411,6 +421,12 @@ class SamsungWatchMetricsPlugin :
             SamsungMetric.ACCELEROMETER -> listOf(Manifest.permission.ACTIVITY_RECOGNITION)
             else -> listOf(Manifest.permission.BODY_SENSORS)
         }
+    }
+
+    private fun implementationLimitation(metric: SamsungMetric): String? = when (metric) {
+        SamsungMetric.BIA, SamsungMetric.MULTI_FREQUENCY_BIA ->
+            "Samsung requires a TrackerUserProfile for this measurement. Profile input is not available in this plugin version."
+        else -> null
     }
 
     private fun stopMetric(metric: SamsungMetric) {

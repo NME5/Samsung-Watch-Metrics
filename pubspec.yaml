@@ -1,6 +1,7 @@
 name: samsung_watch_metrics
 description: Stream raw PPG, heart rate and inter-beat intervals (IBI) from Samsung Galaxy Watch in Flutter on Wear OS using the Samsung Health Sensor SDK.
-version: 0.1.0
+repository: https://github.com/NME5/Samsung-Watch-Metrics
+version: 0.1.1
 topics:
   - wear-os
   - samsung

@@ -159,7 +159,7 @@ void main() {
     expect(bia.bodyFatPercent, 21.4);
     expect(bia.bodyFatMassKg, 14.2);
     expect(bia.skeletalMuscleMassKg, 26.1);
-    expect(bia.totalBodyWaterKg, 32.8);
+    expect(bia.totalBodyWaterL, 32.8);
     expect(bia.value('BODY_FAT_RATIO'), 21.4);
   });
 }

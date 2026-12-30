@@ -148,7 +148,7 @@ final class MetricSample extends SamsungSensorEvent {
   double? get bodyFatMassKg => _number('BODY_FAT_MASS')?.toDouble();
   double? get skeletalMuscleMassKg =>
       _number('SKELETAL_MUSCLE_MASS')?.toDouble();
-  double? get totalBodyWaterKg => _number('TOTAL_BODY_WATER')?.toDouble();
+  double? get totalBodyWaterL => _number('TOTAL_BODY_WATER')?.toDouble();
 
   Object? value(String samsungValueKey) => raw[samsungValueKey];
 

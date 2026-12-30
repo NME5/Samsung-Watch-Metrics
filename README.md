@@ -126,6 +126,6 @@ SensorMeasurement summarizeHeartRate(List<MetricSample> packets) {
 
 ## Can I measure body composition with BIA?
 
-Version 0.1.0 can report whether the watch advertises BIA or multi-frequency BIA. **Live BIA measurement is incomplete.** [Samsung requires a user profile](https://developer.samsung.com/health/sensor/api-reference/com/samsung/android/service/health/tracking/HealthTrackingService.html) for both trackers. The current `start()` API cannot supply that profile. Keep those measurement buttons disabled even if the watch advertises them.
+Version 0.1.0 does not start BIA or multi-frequency BIA. [Samsung requires a user profile](https://developer.samsung.com/health/sensor/api-reference/com/samsung/android/service/health/tracking/HealthTrackingService.html) for both trackers, and the current API has no profile input. `getCapabilities()` marks them unavailable and `start()` returns `false` with a `MetricUnavailable` event even when the watch has the hardware.
 
-The Dart getters parse supplied BIA packets. Samsung specifies [total body water in liters](https://developer.samsung.com/health/sensor/api-reference/com/samsung/android/service/health/tracking/data/ValueKey.BiaSet.html). Use `sample.value('TOTAL_BODY_WATER')` in liters. The current `totalBodyWaterKg` getter returns the same number without conversion and its unit suffix is incorrect.
+The Dart getters can parse BIA packets supplied by another source. Samsung specifies [total body water in liters](https://developer.samsung.com/health/sensor/api-reference/com/samsung/android/service/health/tracking/data/ValueKey.BiaSet.html), available as `sample.totalBodyWaterL`.
